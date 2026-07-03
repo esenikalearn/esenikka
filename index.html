@@ -1,0 +1,904 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Есения — репетитор по русскому языку</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Playfair+Display:wght@600&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+
+  <style>
+    /* ── CSS переменные ── */
+    :root {
+      --purple:       #7c3aed;
+      --purple-light: #9f67ff;
+      --purple-bg:    #ede9fe;
+      --purple-dark:  #5b21b6;
+      --purple-deep:  #3b0764;
+
+      --text-primary:   #1a1033;
+      --text-secondary: #4b4569;
+      --text-muted:     #9e96b8;
+
+      --surface-1: #ffffff;
+      --surface-2: #f8f7ff;
+      --border:    rgba(124,58,237,.12);
+      --border-strong: rgba(124,58,237,.3);
+
+      --radius: 14px;
+      --shadow: 0 20px 50px rgba(124,58,237,.10);
+      --shadow-sm: 0 6px 20px rgba(124,58,237,.08);
+    }
+
+    /* ── Reset & base ── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Manrope', system-ui, sans-serif;
+      background: #f4f2ff;
+      color: var(--text-primary);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ── Layout ── */
+    .page { max-width: 960px; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
+
+    /* ── Hero ── */
+    .hero {
+      background: linear-gradient(135deg, #fff 0%, #f3eeff 100%);
+      border-radius: 28px;
+      padding: 3.5rem 3rem;
+      box-shadow: var(--shadow);
+      display: flex;
+      align-items: center;
+      gap: 2.5rem;
+      margin-bottom: 2rem;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero::before {
+      content: '';
+      position: absolute;
+      top: -60px; right: -60px;
+      width: 260px; height: 260px;
+      background: radial-gradient(circle, rgba(124,58,237,.12), transparent 70%);
+      border-radius: 50%;
+      pointer-events: none;
+    }
+    .hero-text { flex: 1; min-width: 220px; position: relative; }
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--purple-bg);
+      color: var(--purple-dark);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 5px 14px;
+      border-radius: 20px;
+      margin-bottom: 1.1rem;
+      letter-spacing: .02em;
+    }
+    .hero h1 {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: clamp(32px, 5vw, 52px);
+      font-weight: 600;
+      color: var(--text-primary);
+      line-height: 1.25;
+      margin-bottom: 1rem;
+    }
+    .hero h1 em {
+      font-style: normal;
+      color: var(--purple);
+    }
+    .hero p {
+      font-size: 16px;
+      color: var(--text-secondary);
+      line-height: 1.7;
+      margin-bottom: 1.75rem;
+      max-width: 420px;
+    }
+    .hero-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: linear-gradient(135deg, var(--purple), var(--purple-light));
+      color: #fff;
+      border: none;
+      padding: 13px 26px;
+      border-radius: var(--radius);
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      box-shadow: 0 8px 24px rgba(124,58,237,.35);
+      transition: transform .2s, box-shadow .2s;
+    }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 12px 32px rgba(124,58,237,.45); }
+    .btn-ghost {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: transparent;
+      color: var(--purple);
+      border: 1.5px solid var(--purple);
+      padding: 12px 22px;
+      border-radius: var(--radius);
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background .2s, color .2s;
+    }
+    .btn-ghost:hover { background: var(--purple-bg); }
+    .hero-photo {
+      flex-shrink: 0;
+      width: 180px;
+      height: 240px;
+      border-radius: 20px;
+      background: linear-gradient(135deg, var(--purple-bg), #ddd6fe);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 64px;
+      box-shadow: 0 16px 40px rgba(124,58,237,.18);
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-photo img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 20px;
+    }
+
+    /* ── Stats ── */
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-bottom: 2rem;
+    }
+    .stat-card {
+      background: var(--surface-1);
+      border-radius: 20px;
+      padding: 1.75rem 1.25rem;
+      box-shadow: var(--shadow-sm);
+      text-align: center;
+      transition: transform .25s;
+    }
+    .stat-card:hover { transform: translateY(-4px); }
+    .stat-num {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 40px;
+      font-weight: 600;
+      color: var(--purple);
+      line-height: 1;
+    }
+    .stat-label {
+      font-size: 14px;
+      color: var(--text-muted);
+      margin-top: 6px;
+      font-weight: 500;
+    }
+
+    /* ── Section headers ── */
+    .section-head { margin-bottom: 1.25rem; }
+    .section-head h2 { font-size: 22px; font-weight: 700; color: var(--text-primary); margin-bottom: 3px; }
+    .section-head p { font-size: 15px; color: var(--text-secondary); }
+
+    /* ── Тарифы ── */
+    .tariffs {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 14px;
+      margin-bottom: 2rem;
+    }
+    .card {
+      background: var(--surface-1);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--shadow-sm);
+      transition: transform .25s, box-shadow .25s;
+      position: relative;
+    }
+    .card:hover { transform: translateY(-5px); box-shadow: var(--shadow); }
+    .card.hot {
+      border: 2px solid var(--purple);
+      background: linear-gradient(160deg, #fff 0%, #faf8ff 100%);
+    }
+    .hot-badge {
+      position: absolute;
+      top: -11px; left: 50%;
+      transform: translateX(-50%);
+      background: linear-gradient(135deg, var(--purple), var(--purple-light));
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 14px;
+      border-radius: 20px;
+      white-space: nowrap;
+      letter-spacing: .03em;
+    }
+    .tag {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 20px;
+      display: inline-block;
+      margin-bottom: 0.75rem;
+      width: fit-content;
+      letter-spacing: .04em;
+      text-transform: uppercase;
+    }
+    .t-single    { background: #dcfce7; color: #166534; }
+    .t-pack      { background: #fef9c3; color: #854d0e; }
+    .t-group     { background: #ede9fe; color: #5b21b6; }
+    .t-exam      { background: #fee2e2; color: #991b1b; }
+    .t-intensive { background: #e0f2fe; color: #075985; }
+
+    .card h3 { font-size: 17px; font-weight: 700; color: var(--text-primary); margin-bottom: 0.4rem; }
+    .card p  { font-size: 14px; color: var(--text-secondary); line-height: 1.6; margin-bottom: 0.75rem; flex: 1; }
+    .price   { font-size: 22px; font-weight: 700; color: var(--text-primary); }
+    .price span { font-size: 14px; color: var(--text-muted); font-weight: 400; }
+    .meta   { font-size: 12px; color: var(--text-muted); margin-top: 2px; margin-bottom: 12px; }
+    .card-btn {
+      width: 100%;
+      padding: 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-primary);
+      cursor: pointer;
+      text-align: center;
+      text-decoration: none;
+      display: block;
+      transition: background .2s, color .2s;
+    }
+    .card-btn:hover { background: var(--purple-bg); color: var(--purple-dark); border-color: var(--purple); }
+    .card.hot .card-btn {
+      background: linear-gradient(135deg, var(--purple), var(--purple-light));
+      color: #fff;
+      border-color: transparent;
+      box-shadow: 0 6px 18px rgba(124,58,237,.3);
+    }
+    .card.hot .card-btn:hover { opacity: .9; }
+
+    /* ── Группы ── */
+    .group-section {
+      background: linear-gradient(135deg, #f3eeff, #ede9fe);
+      border-radius: 20px;
+      padding: 2rem;
+      margin-bottom: 2rem;
+    }
+    .group-section > h2 { font-size: 22px; font-weight: 700; color: var(--purple-deep); margin-bottom: 4px; }
+    .group-section > p  { font-size: 15px; color: var(--purple-dark); margin-bottom: 1.25rem; line-height: 1.6; }
+    .group-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
+    .group-card {
+      background: rgba(255,255,255,.8);
+      backdrop-filter: blur(10px);
+      border-radius: 16px;
+      padding: 1.25rem;
+      border: 1px solid rgba(124,58,237,.15);
+      transition: transform .25s;
+    }
+    .group-card:hover { transform: translateY(-4px); }
+    .group-card h4  { font-size: 16px; font-weight: 700; color: var(--purple-deep); margin-bottom: 4px; }
+    .group-card > p { font-size: 14px; color: var(--purple-dark); margin-bottom: 8px; line-height: 1.5; }
+    .group-price    { font-size: 26px; font-weight: 700; color: var(--purple-deep); }
+    .group-meta     { font-size: 12px; color: var(--purple); margin-top: 2px; }
+    .g-btn {
+      display: block;
+      width: 100%;
+      margin-top: 10px;
+      padding: 9px;
+      background: linear-gradient(135deg, var(--purple), var(--purple-light));
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+      text-decoration: none;
+      transition: opacity .2s;
+    }
+    .g-btn:hover { opacity: .88; }
+
+    button.card-btn, button.g-btn {
+      font-family: 'Manrope', system-ui, sans-serif;
+      appearance: none;
+      -webkit-appearance: none;
+    }
+
+    /* ── Модалка записи ── */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(26,16,51,.55);
+      backdrop-filter: blur(2px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      z-index: 1000;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal-box {
+      background: var(--surface-1);
+      border-radius: 20px;
+      width: 100%;
+      max-width: 440px;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 1.75rem;
+      box-shadow: 0 30px 70px rgba(0,0,0,.35);
+      position: relative;
+      animation: fadeUp .25s ease both;
+    }
+    .modal-close {
+      position: absolute;
+      top: 14px; right: 14px;
+      width: 32px; height: 32px;
+      border-radius: 50%;
+      border: none;
+      background: var(--surface-2);
+      color: var(--text-secondary);
+      font-size: 18px;
+      cursor: pointer;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .modal-close:hover { background: var(--purple-bg); color: var(--purple-dark); }
+    .modal-box h3 {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 22px;
+      color: var(--text-primary);
+      margin-bottom: 4px;
+      padding-right: 30px;
+    }
+    .modal-tariff {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--purple-dark);
+      background: var(--purple-bg);
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 20px;
+      margin-bottom: 1.25rem;
+    }
+    .form-group { margin-bottom: 14px; }
+    .form-group label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 5px;
+    }
+    .form-group input {
+      width: 100%;
+      padding: 11px 13px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      font-size: 15px;
+      font-family: inherit;
+      color: var(--text-primary);
+      background: var(--surface-2);
+      transition: border-color .2s;
+    }
+    .form-group input:focus {
+      outline: none;
+      border-color: var(--purple);
+      background: #fff;
+    }
+    .form-submit-btn {
+      width: 100%;
+      margin-top: 6px;
+      padding: 13px;
+      background: linear-gradient(135deg, var(--purple), var(--purple-light));
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: opacity .2s, transform .2s;
+    }
+    .form-submit-btn:hover { opacity: .92; }
+    .form-submit-btn:disabled { opacity: .6; cursor: not-allowed; }
+    .form-status {
+      margin-top: 12px;
+      font-size: 14px;
+      text-align: center;
+      min-height: 18px;
+    }
+    .form-status.success { color: #166534; }
+    .form-status.error   { color: #991b1b; }
+
+    /* ── Отзывы ── */
+    .review-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px;
+      margin-bottom: 2rem;
+    }
+    .review-card {
+      background: var(--surface-1);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.25rem;
+      box-shadow: var(--shadow-sm);
+      transition: transform .25s;
+    }
+    .review-card:hover { transform: translateY(-4px); }
+    .review-stars { color: #f59e0b; font-size: 15px; margin-bottom: 8px; letter-spacing: 2px; }
+    .review-text  { font-size: 14px; color: var(--text-secondary); line-height: 1.6; margin-bottom: 10px; }
+    .review-name  { font-size: 12px; font-weight: 700; color: var(--text-primary); }
+
+    /* ── FAQ ── */
+    .faq { margin-bottom: 2rem; }
+    .faq-item {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1rem 1.25rem;
+      margin-bottom: 8px;
+      background: var(--surface-1);
+      transition: border-color .2s;
+    }
+    .faq-item:hover { border-color: var(--purple); }
+    .faq-q{display:flex;justify-content:space-between;align-items:center;font-size:15px;font-weight:700;color:var(--text-primary);cursor:pointer}.faq-q::after{content:"+";font-size:22px}.faq-item.active .faq-q::after{content:"−"} .faq-a{display:none}.faq-item.active .faq-a{display:block}
+    .faq-a { font-size: 14px; color: var(--text-secondary); line-height: 1.6; }
+
+    /* ── CTA ── */
+    .cta-block {
+      background: linear-gradient(135deg, var(--purple) 0%, #9f67ff 100%);
+      border-radius: 24px;
+      padding: 3rem 2rem;
+      text-align: center;
+      box-shadow: 0 20px 60px rgba(124,58,237,.35);
+    }
+    .cta-block h2  { font-family: 'Playfair Display', Georgia, serif; font-size: 32px; font-weight: 600; color: #fff; margin-bottom: 0.6rem; }
+    .cta-block p   { font-size: 16px; color: rgba(255,255,255,.8); margin-bottom: 1.75rem; }
+    .cta-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #fff;
+      color: var(--purple);
+      border: none;
+      padding: 14px 30px;
+      border-radius: var(--radius);
+      font-size: 17px;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      box-shadow: 0 8px 24px rgba(0,0,0,.15);
+      transition: transform .2s;
+    }
+    .cta-btn:hover { transform: scale(1.04); }
+
+    /* ── Divider ── */
+    hr { border: none; border-top: 1px solid var(--border); margin: 2rem 0; }
+
+    /* ── Responsive ── */
+    @media (max-width: 700px) {
+      .hero { flex-direction: column; padding: 2rem 1.5rem; text-align: center; }
+      .hero p { max-width: 100%; }
+      .hero-actions { justify-content: center; }
+      .hero-photo { width: 140px; height: 180px; }
+      .stats-row { grid-template-columns: repeat(2, 1fr); }
+      .stat-num { font-size: 30px; }
+    }
+    @media (max-width: 420px) {
+      .stats-row { grid-template-columns: repeat(2, 1fr); }
+      .tariffs   { grid-template-columns: 1fr; }
+    }
+
+    /* ── Анимации ── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to   { opacity: 1; }
+    }
+    @keyframes float {
+      0%, 100% { transform: translateY(0px); }
+      50%       { transform: translateY(-8px); }
+    }
+    @keyframes pulse-ring {
+      0%   { box-shadow: 0 0 0 0 rgba(124,58,237,.25); }
+      70%  { box-shadow: 0 0 0 14px rgba(124,58,237,0); }
+      100% { box-shadow: 0 0 0 0 rgba(124,58,237,0); }
+    }
+    @keyframes shimmer {
+      0%   { background-position: -200% center; }
+      100% { background-position: 200% center; }
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      /* Hero появляется при загрузке */
+      .hero        { animation: fadeUp .7s ease both; }
+      .hero-badge  { animation: fadeIn .5s .2s ease both; }
+      .hero h1     { animation: fadeUp .6s .25s ease both; }
+      .hero p      { animation: fadeUp .6s .35s ease both; }
+      .hero-actions{ animation: fadeUp .6s .45s ease both; }
+
+      /* Фото слегка плавает */
+      .hero-photo  { animation: float 4s ease-in-out infinite; }
+
+      /* Кнопка "Записаться" пульсирует */
+      .btn-primary { animation: pulse-ring 2.5s ease-out infinite; }
+      .btn-primary:hover { animation: none; }
+
+      /* Карточки появляются при скролле (через JS IntersectionObserver) */
+      .card, .stat-card, .review-card, .group-card, .faq-item {
+        opacity: 0;
+        transform: translateY(20px);
+        transition: opacity .5s ease, transform .5s ease;
+      }
+      .card.visible, .stat-card.visible, .review-card.visible,
+      .group-card.visible, .faq-item.visible {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      /* Блестящий эффект на горячем тарифе */
+      .card.hot .card-btn {
+        background-size: 200% auto;
+        background-image: linear-gradient(135deg, var(--purple) 0%, var(--purple-light) 50%, var(--purple) 100%);
+        animation: shimmer 3s linear infinite;
+      }
+
+      /* Статы считаются при появлении */
+      .stat-num { transition: transform .3s; }
+      .stat-card:hover .stat-num { transform: scale(1.1); }
+    }
+  </style>
+</head>
+<body>
+<div class="page">
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="hero-text">
+      <div class="hero-badge">✏️ Репетитор по русскому языку</div>
+      <h1>Русский язык —<br><em>понятно</em> и интересно</h1>
+      <p>Есения объясняет сложные темы простым языком. Разовые уроки, абонементы и групповые занятия для школьников 5–11 класса.</p>
+      <div class="hero-actions">
+        <a class="btn-primary" href="https://vk.com/esenikkaa" target="_blank">Записаться в VK ↗</a>
+        <a class="btn-primary" style="background:linear-gradient(135deg,#2AABEE,#229ED9); box-shadow:0 8px 24px rgba(42,171,238,.35);" href="https://t.me/esenikkaa" target="_blank">Написать в Telegram ↗</a>
+        <a class="btn-ghost" href="https://vk.com/esenikkaa" target="_blank">Задать вопрос</a>
+      </div>
+    </div>
+    <div class="hero-photo">
+      <img src="images/hero.jpg" alt="Есения — репетитор по русскому языку"
+            loading="eager" fetchpriority="high">
+    </div>
+  </div>
+
+  <!-- СТАТИСТИКА -->
+  <div class="stats-row">
+    <div class="stat-card">
+      <div class="stat-num">300+</div>
+      <div class="stat-label">Учеников</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num">4.9 ★</div>
+      <div class="stat-label">Рейтинг</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num">5 лет</div>
+      <div class="stat-label">Опыт</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num">5–11</div>
+      <div class="stat-label">Классы</div>
+    </div>
+  </div>
+
+  <!-- ИНДИВИДУАЛЬНЫЕ ЗАНЯТИЯ -->
+  <div class="section-head">
+    <h2>Индивидуальные занятия</h2>
+    <p>Максимум внимания — только вашему ребёнку</p>
+  </div>
+  <div class="tariffs">
+
+    <div class="card">
+      <span class="tag t-single">Разовое</span>
+      <h3>Одно занятие</h3>
+      <p>Разбор темы, подготовка к контрольной или помощь с домашним заданием.</p>
+      <div class="price">800 ₽ <span>/ урок</span></div>
+      <div class="meta">60 минут · 1 ученик</div>
+      <button type="button" class="card-btn" onclick="openBookingModal('Одно занятие — 800 ₽ / урок')">Записаться ↗</button>
+    </div>
+
+    <div class="card hot">
+      <div class="hot-badge">🔥 Популярный</div>
+      <span class="tag t-pack">Абонемент 8 уроков</span>
+      <h3>Занятия 2× в неделю</h3>
+      <p>Системная работа: грамматика, орфография, письмо. Экономия по сравнению с разовыми уроками.</p>
+      <div class="price">5 600 ₽ <span>/ месяц</span></div>
+      <div class="meta">60 мин · экономия 800 ₽</div>
+      <button type="button" class="card-btn" onclick="openBookingModal('Абонемент 8 уроков (2× в неделю) — 5 600 ₽ / месяц')">Записаться ↗</button>
+    </div>
+
+    <div class="card">
+      <span class="tag t-intensive">Интенсив</span>
+      <h3>Абонемент 12 уроков</h3>
+      <p>Быстрый прогресс — занятия 3 раза в неделю с проверкой домашних заданий.</p>
+      <div class="price">7 800 ₽ <span>/ месяц</span></div>
+      <div class="meta">60 мин · 3× в неделю</div>
+      <button type="button" class="card-btn" onclick="openBookingModal('Абонемент 12 уроков (3× в неделю) — 7 800 ₽ / месяц')">Записаться ↗</button>
+    </div>
+
+    <div class="card">
+      <span class="tag t-exam">ОГЭ / ЕГЭ</span>
+      <h3>Подготовка к экзаменам</h3>
+      <p>Разбор заданий, тесты, изложения и сочинения. Для 9 и 11 классов.</p>
+      <div class="price">1 000 ₽ <span>/ урок</span></div>
+      <div class="meta">90 минут · индивидуально</div>
+      <button type="button" class="card-btn" onclick="openBookingModal('Подготовка к ОГЭ / ЕГЭ — 1 000 ₽ / урок')">Записаться ↗</button>
+    </div>
+
+  </div>
+
+  <!-- ГРУППОВЫЕ ЗАНЯТИЯ -->
+  <div class="group-section">
+    <h2>Групповые занятия</h2>
+    <p>Мини-группы до 4 человек. Дети учатся вместе, помогают друг другу и не скучают — формат в виде игры и соревнования.</p>
+    <div class="group-cards">
+      <div class="group-card">
+        <h4>Группа «Прогресс»</h4>
+        <p>Грамматика, текст, разборы. 5–8 класс.</p>
+        <div class="group-price">450 ₽</div>
+        <div class="group-meta">60 мин · до 4 детей</div>
+        <button type="button" class="g-btn" onclick="openBookingModal('Группа «Прогресс» (5–8 класс) — 450 ₽')">Записаться ↗</button>
+      </div>
+      <div class="group-card">
+        <h4>Группа «Экзамен»</h4>
+        <p>Подготовка к ОГЭ в мини-группе. 9 класс.</p>
+        <div class="group-price">550 ₽</div>
+        <div class="group-meta">75 мин · до 3 детей</div>
+        <button type="button" class="g-btn" onclick="openBookingModal('Группа «Экзамен» (9 класс, подготовка к ОГЭ) — 550 ₽')">Записаться ↗</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ОТЗЫВЫ -->
+  <div class="section-head">
+    <h2>Отзывы родителей</h2>
+    <p>Что говорят те, кто уже занимается</p>
+  </div>
+  <div class="review-grid">
+    <div class="review-card">
+      <div class="review-stars">★★★★★</div>
+      <div class="review-text">Выражаю большую благодарность репетитору по русскому языку Есении! Дочь набрала 34 балла и получила 5 по ОГЭ русский! Рекомендую данного репетитора. Удачи Вам!</div>
+      <div class="review-name">Юлия, 22 июня</div>
+    </div>
+    <div class="review-card">
+      <div class="review-stars">★★★★★</div>
+      <div class="review-text">За время занятий по русскому языку мой ребёнок значительно улучшил уровень грамотности, разобрался со всеми сложными правилами. Есения умеет объяснять простым языком, атмосфера на уроках дружелюбная.</div>
+      <div class="review-name">Нет, 24 мая</div>
+    </div>
+    <div class="review-card">
+      <div class="review-stars">★★★★★</div>
+      <div class="review-text">Отличный репетитор, всё понятно объясняет, оперативно подбирает время для онлайн занятий. Дочка занимается с удовольствием, прогресс есть! Рекомендую! Спасибо Вам!</div>
+      <div class="review-name">Сергей Филиппов, 22 июня</div>
+    </div>
+    <div class="review-card">
+      <div class="review-stars">★★★★★</div>
+      <div class="review-text">Добрый день. Занимаемся около года, всё устраивает и цена, и качество. Общий язык с ребёнком нашла быстро. Планируем и следующий год заниматься и готовиться к ОГЭ.</div>
+      <div class="review-name">Екатерина, 22 июня</div>
+    </div>
+    <div class="review-card">
+      <div class="review-stars">★★★★★</div>
+      <div class="review-text">Дочке понравилась, с удовольствием занимается! После занятия высылает презентацию с теорией и практикой, что очень удобно. Большое спасибо!</div>
+      <div class="review-name">Оксана, 17 ноября</div>
+    </div>
+    <div class="review-card">
+      <div class="review-stars">★★★★★</div>
+      <div class="review-text">Очень приятная девушка. Всё было понятно, и даже сделали скидочку)</div>
+      <div class="review-name">WH SHOP, 28 октября</div>
+    </div>
+    <div class="review-card">
+      <div class="review-stars">★★★★★</div>
+      <div class="review-text">Есения очень хороший репетитор, с ней я почувствовал огромный комфорт и уют. Помимо хороших знаний, я получил хороший опыт в общении с людьми. Прекрасно справляется со своей работой, всегда поможет и переживает за каждого ученика.</div>
+      <div class="review-name">Егор Репик, Telegram</div>
+    </div>
+    <div class="review-card">
+      <div class="review-stars">★★★★★</div>
+      <div class="review-text">Здравствуйте! Вам спасибо 🙏💕 Таня набрала 34 балла и получила 5 по ОГЭ русский язык</div>
+      <div class="review-name">Юлия, Telegram</div>
+    </div>
+  </div>
+
+  <div style="text-align:center; margin: 1.5rem 0 2rem;">
+    <button class="btn-ghost" onclick="document.getElementById('reviewsModal').style.display='flex'">Смотреть скриншоты отзывов ↗</button>
+  </div>
+
+  <!-- МОДАЛЬНОЕ ОКНО СО СКРИНШОТАМИ -->
+  <div id="reviewsModal" style="display:none; position:fixed; inset:0; background:rgba(26,16,51,.65); z-index:999; align-items:center; justify-content:center; padding:20px;" onclick="if(event.target===this) this.style.display='none'">
+    <div style="background:#fff; border-radius:20px; max-width:480px; width:100%; max-height:88vh; overflow-y:auto; padding:1.5rem; position:relative; box-shadow:var(--shadow);">
+      <button onclick="document.getElementById('reviewsModal').style.display='none'" style="position:sticky; top:0; float:right; background:var(--purple-bg); color:var(--purple-dark); border:none; width:34px; height:34px; border-radius:50%; font-size:18px; cursor:pointer; z-index:2;">✕</button>
+      <h2 style="font-size:20px; margin-bottom:1rem; clear:both;">Скриншоты отзывов</h2>
+      <div style="display:flex; flex-direction:column; gap:14px;">
+        <img src="images/review-0.jpg" alt="Отзыв 1" style="width:100%; border-radius:12px; border:1px solid var(--border);" loading="lazy">
+        <img src="images/review-1.jpg" alt="Отзыв 2" style="width:100%; border-radius:12px; border:1px solid var(--border);" loading="lazy">
+        <img src="images/review-2.jpg" alt="Отзыв 3" style="width:100%; border-radius:12px; border:1px solid var(--border);" loading="lazy">
+        <img src="images/review-3.jpg" alt="Отзыв 4" style="width:100%; border-radius:12px; border:1px solid var(--border);" loading="lazy">
+      </div>
+    </div>
+  </div>
+
+  <hr />
+
+  <!-- FAQ -->
+  <div class="section-head">
+    <h2>Частые вопросы</h2>
+  </div>
+  <div class="faq">
+    <div class="faq-item">
+      <div class="faq-q">Для какого возраста подходят занятия?</div>
+      <div class="faq-a">Для школьников с 5 по 11 класс. Программа подбирается под возраст и уровень ребёнка.</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q">Как записаться?</div>
+      <div class="faq-a">Напишите Есении в VK: @esenikkaa — она ответит и подберёт удобное время.</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q">Можно начать с одного урока?</div>
+      <div class="faq-a">Да! Можно начать с пробного занятия за 400 ₽, чтобы познакомиться и понять, подходит ли формат.</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q">Как проходят занятия?</div>
+      <div class="faq-a">Онлайн через Яндекс Телемост. Вы выбираете удобное время из расписания Есении.</div>
+    </div>
+  </div>
+
+  <!-- CTA -->
+  <div class="cta-block">
+    <h2>Готовы начать?</h2>
+    <p>Напишите Есении в VK — она подберёт удобное время для первого урока.</p>
+    <a class="cta-btn" href="https://vk.com/esenikkaa" target="_blank">Написать в VK @esenikkaa ↗</a>
+  </div>
+
+</div>
+  <script>
+    // Карточки появляются при скролле
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry, i) => {
+        if (entry.isIntersecting) {
+          setTimeout(() => entry.target.classList.add('visible'), i * 60);
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12 });
+
+    document.querySelectorAll('.card, .stat-card, .review-card, .group-card, .faq-item')
+      .forEach(el => observer.observe(el));
+  document.querySelectorAll(".faq-q").forEach(q=>q.onclick=()=>q.parentElement.classList.toggle("active"));
+</script>
+  <!-- МОДАЛКА ЗАПИСИ -->
+  <div class="modal-overlay" id="bookingModal">
+    <div class="modal-box">
+      <button type="button" class="modal-close" onclick="closeBookingModal()">✕</button>
+      <h3>Запись на занятие</h3>
+      <div class="modal-tariff" id="modalTariffLabel">Тариф</div>
+      <form id="bookingForm" onsubmit="submitBookingForm(event)">
+        <div class="form-group">
+          <label for="bf-name">Имя</label>
+          <input type="text" id="bf-name" name="name" required placeholder="Как к вам обращаться" />
+        </div>
+        <div class="form-group">
+          <label for="bf-email">Почта</label>
+          <input type="email" id="bf-email" name="email" required placeholder="example@mail.ru" />
+        </div>
+        <div class="form-group">
+          <label for="bf-class">Класс ученика</label>
+          <input type="text" id="bf-class" name="grade" required placeholder="Например, 9 класс" />
+        </div>
+        <div class="form-group">
+          <label for="bf-contact">VK или Telegram</label>
+          <input type="text" id="bf-contact" name="contact" required placeholder="@username или ссылка" />
+        </div>
+        <input type="hidden" id="bf-tariff" name="tariff" value="" />
+        <button type="submit" class="form-submit-btn" id="bf-submit-btn">Отправить заявку</button>
+        <div class="form-status" id="bf-status"></div>
+      </form>
+    </div>
+  </div>
+
+  <!-- МОДАЛКА СПАСИБО -->
+  <div class="modal-overlay" id="thankYouModal">
+    <div class="modal-box" style="text-align:center;">
+      <button type="button" class="modal-close" onclick="closeThankYouModal()">✕</button>
+      <div style="font-size:48px; margin-bottom:10px;">🎉</div>
+      <h3 style="padding-right:0;">Спасибо за заявку!</h3>
+      <p style="font-size:14px; color:var(--text-secondary); line-height:1.6; margin:10px 0 18px;">
+        Есения получила вашу заявку и скоро свяжется с вами в VK или Telegram, чтобы подобрать удобное время занятия.
+      </p>
+      <button type="button" class="form-submit-btn" onclick="closeThankYouModal()">Отлично!</button>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      emailjs.init({ publicKey: "ZkGfD7uJIxP2lUazb" });
+    })();
+
+    function openBookingModal(tariffName) {
+      document.getElementById('modalTariffLabel').textContent = tariffName;
+      document.getElementById('bf-tariff').value = tariffName;
+      document.getElementById('bf-status').textContent = '';
+      document.getElementById('bf-status').className = 'form-status';
+      document.getElementById('bookingForm').reset();
+      document.getElementById('bf-tariff').value = tariffName;
+      document.getElementById('bookingModal').classList.add('open');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeBookingModal() {
+      document.getElementById('bookingModal').classList.remove('open');
+      document.body.style.overflow = '';
+    }
+
+    function openThankYouModal() {
+      document.getElementById('thankYouModal').classList.add('open');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeThankYouModal() {
+      document.getElementById('thankYouModal').classList.remove('open');
+      document.body.style.overflow = '';
+    }
+
+    document.getElementById('thankYouModal').addEventListener('click', function (e) {
+      if (e.target === this) closeThankYouModal();
+    });
+
+    document.getElementById('bookingModal').addEventListener('click', function (e) {
+      if (e.target === this) closeBookingModal();
+    });
+
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') {
+        closeBookingModal();
+        closeThankYouModal();
+      }
+    });
+
+    function submitBookingForm(e) {
+      e.preventDefault();
+      const form = document.getElementById('bookingForm');
+      const status = document.getElementById('bf-status');
+      status.textContent = '';
+      status.className = 'form-status';
+
+      // Сразу показываем "Спасибо" и закрываем форму
+      closeBookingModal();
+      openThankYouModal();
+
+      // Отправляем письмо в фоне
+      emailjs.sendForm('service_xvv16yj', 'template_vbvurn1', form)
+        .then(function () {
+          form.reset();
+        })
+        .catch(function (error) {
+          console.error('EmailJS error:', error);
+        });
+    }
+  </script>
+</body>
+</html>
